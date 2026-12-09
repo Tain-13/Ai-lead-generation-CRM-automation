@@ -1,0 +1,377 @@
+{
+  "name": "AI_Lead Generation & CRM Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fe5059ba-e770-40fb-b074-e17208ca650b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "ba356663-dd7d-471c-8ab9-c1f240a800f4",
+      "name": "Webhook",
+      "webhookId": "fe5059ba-e770-40fb-b074-e17208ca650b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cf13000-55aa-4048-934e-608197927fb8",
+              "name": "company_name",
+              "value": "={{ $json.body.company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "89c3ba81-78e7-4f85-a3d1-466d6e453583",
+              "name": "website",
+              "value": "={{ $json.body.website }}",
+              "type": "string"
+            },
+            {
+              "id": "2dcbdace-ff6c-40f8-b34f-0a238bf4da1b",
+              "name": "contact_name",
+              "value": "={{ $json.body.contact_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b60cfe2a-366d-4338-ac97-701fbed00bea",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "4fa7a722-b5a3-4beb-99c5-90c4ae256645",
+              "name": "industry",
+              "value": "={{ $json.body.industry }}",
+              "type": "string"
+            },
+            {
+              "id": "dd3bcebc-32e5-4136-8a4d-7dc067f49b0b",
+              "name": "company_size",
+              "value": "={{ $json.body.company_size }}",
+              "type": "string"
+            },
+            {
+              "id": "c6657b46-5c6c-46e8-81f5-ef2e813bcfcd",
+              "name": "lead_source",
+              "value": "={{ $json.body.lead_source }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "50f1e5ae-9a83-4f7d-94b9-caa64561f620",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this business lead:\n\nCompany: {{ $json.company_name }}\nWebsite: {{ $json.website }}\nContact: {{ $json.contact_name }}\nEmail: {{ $json.email }}\nIndustry: {{ $json.industry }}\nCompany Size:{{ $json.company_size }} \nLead Source: {{ $json.lead_source }}",
+        "options": {
+          "systemMessage": "=You are an expert B2B lead qualification assistant.\n\nYour task is to analyze business leads and determine their potential value.\n\nEvaluate each lead based on:\n\n1. Industry relevance\n2. Company size\n3. Business potential\n4. Website availability\n5. Whether the business appears to be a suitable prospect for automation services\n\nAssign a lead score from 0 to 100.\n\nPriority rules:\n- 70–100: High\n- 40–69: Medium\n- 0–39: Low\n\nDo not invent missing information.\nIf information is missing, mention it in the analysis.\nDo not treat a lead as verified unless evidence is available.\n\nReturn only valid JSON in this format:\n\n{\n  \"lead_score\": 0,\n  \"priority\": \"High\",\n  \"industry\": \"\",\n  \"business_potential\": \"\",\n  \"ai_analysis\": \"\",\n  \"recommended_action\": \"\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "4a64e675-055d-4b43-906e-d9c6bdd4eb95",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        144
+      ],
+      "id": "fa48c614-2dea-4c89-9ab0-529f199d0f30",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "J41lhpLswrrTnU8J",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "52d2822e-ef41-4dd5-ad1d-a7c6d3d9b208",
+              "leftValue": "={{ JSON.parse($json.output).priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        -96
+      ],
+      "id": "e325e1fd-bf99-4ee1-8951-62301664513b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OTxQ0u4KUpC5fBMF7aIvHbRPBIk-gCP4gNdye2oi4-w",
+          "mode": "list",
+          "cachedResultName": "AI_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OTxQ0u4KUpC5fBMF7aIvHbRPBIk-gCP4gNdye2oi4-w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OTxQ0u4KUpC5fBMF7aIvHbRPBIk-gCP4gNdye2oi4-w/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company_Name": "={{ $('Edit Fields').item.json.company_name }}",
+            "Website": "={{ $('Edit Fields').item.json.website }}",
+            "Contact_Name": "={{ $('Edit Fields').item.json.contact_name }}",
+            "Email": "={{ $('Edit Fields').item.json.email }}",
+            "Industry": "={{ $('Edit Fields').item.json.industry }}",
+            "Company Size": "={{ $('Edit Fields').item.json.company_size }}",
+            "Lead_Source": "={{ $('Edit Fields').item.json.lead_source }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company_Name",
+              "displayName": "Company_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Contact_Name",
+              "displayName": "Contact_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Size",
+              "displayName": "Company Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead_Source",
+              "displayName": "Lead_Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1056,
+        -160
+      ],
+      "id": "9f84d93a-ee10-4b79-9e38-d7df7947aa71",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nAn3MAFuo39mvOiZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tain06831@gmail.com",
+        "subject": "Business Automation Discussion",
+        "message": "=<h2>Hello {{ $('Edit Fields').item.json.contact_name }},</h2>\n\n<p>\nThank you for your interest in our services.\n</p>\n\n<p>\nWe noticed that your company,\n<strong>{{ $('Edit Fields').item.json.company_name }}</strong>,\nmay benefit from business automation.\n</p>\n\n<p>\nWe would love to discuss how AI automation\ncan help streamline your business operations\nand reduce repetitive manual tasks.\n</p>\n\n<p>\nWould you be interested in discussing\nyour automation requirements?\n</p>\n\n<br>\n\n<p>Best Regards,<br>\nAI Automation Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        -160
+      ],
+      "id": "071b82fe-ec29-4791-b9e6-ffb4e386055c",
+      "name": "Send a message",
+      "webhookId": "691ae7e4-105d-42f8-9e3c-e7a66ffe22b7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oOmRvb6qHLkOr4fz",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d3158c0b-0b9a-424c-841e-3a13abfd928f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "54907a3828e108851e3e24d94b236c9d6f60f623943a83947d96bebb337271de"
+  },
+  "nodeGroups": [],
+  "id": "YiZlVTp4eyB8BkNy",
+  "tags": []
+}
